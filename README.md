@@ -14,10 +14,12 @@ The starter Bengaluru plan moves on 1 January 2027 and receives its first salary
 
 ## Connect to Claude
 
-1. Open **Customize → Connectors** in Claude and choose **Add custom connector**. If shown a menu, choose **Add → Custom → Web**.
-2. Name it **Float** and paste `https://float-planner-blue.vercel.app/api/mcp`.
-3. Choose **No sign in** if asked about authentication, then add the connector.
+1. Open **Plugins → Connectors** in Claude. In versions that show **Customize**, open **Customize → Connectors**.
+2. Choose **Add → Add custom connector**, paste `https://float-planner-blue.vercel.app/api/mcp` as the server URL, and continue.
+3. Name it **Float**, confirm the detected **No sign-in** method, and choose **Add**.
 4. Open a chat and enable **Float** in the tools or connectors menu.
+
+Claude Free allows one custom connector. A new connector needs that slot to be available. The Bengaluru example was verified in Claude, where `calculate_plan` returned −₹6,000 on 29 January 2027, a ₹16,000 buffer, and Short status.
 
 - **`calculate_plan`** gives the lowest balance, date, buffer, status, and 12 weekly summaries. Try “Use Float to calculate Bengaluru with ₹60,000 saved, a ₹30,000 monthly salary, and first salary in week five.”
 - **`compare_cities`** uses the same dates, savings, and salary for two city estimates. Try “Compare Bengaluru and Hyderabad using those same inputs. Tell me how much less buffer the lower-cost city needs.”
@@ -46,7 +48,7 @@ Open `http://localhost:3000`. The local Streamable HTTP endpoint is `http://loca
 | `app/api/mcp/route.ts` and `lib/float/mcp.ts` | Public, stateless Streamable HTTP using the official MCP TypeScript SDK and Zod. All three read-only tools use the same engine as the app. |
 
 - **Buffer** is `max(0, safety floor − lowest balance)`. Safe means the plan meets the floor, Tight means the low is nonnegative but below the floor, and Short means the balance goes negative.
-- **Timing** covers move day through day 84 inclusive of the move day. Costs due on the same date as salary settle first. First rent covers the move-in calendar month, with later rent due on the chosen monthly day. Short months use their last day when needed. The slip scenario moves only the first salary by seven days.
+- **Timing** covers 84 calendar days, starting on move day. Costs due on the same date as salary settle first. First rent covers the move-in calendar month, with later rent due on the chosen monthly day. Short months use their last day when needed. The slip scenario moves only the first salary by seven days.
 - **Chart** shows opening savings, move-day change and close separately. The vertical scale follows plotted daily balances. Transaction lows are kept even when a salary payment raises the closing balance that day.
 - **Split deposit** assumes the landlord accepts two payments. The first is due on the original deposit date and the second the day after first salary in the previewed scenario. Once applied, changing the salary date keeps the two scheduled payment dates. The buffer gain accounts for the full 12 weeks, including a low that moves to a later date.
 
