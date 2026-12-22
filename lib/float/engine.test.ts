@@ -170,6 +170,18 @@ describe("levers", () => {
     expect(applyLever(updated, "split-deposit")).toBe(updated);
   });
 
+  it("previews the split deposit against the same twelve weeks as the applied result", () => {
+    const plan = resolvePlan(STARTER_INPUT);
+    const baseline = calculatePlan(plan);
+    const preview = suggestLevers(plan).find(({ id }) => id === "split-deposit");
+    const applied = calculatePlan(applyLever(plan, "split-deposit"));
+
+    expect(preview).toMatchObject({ bufferSaved: 10400, lowestBalanceGain: 10400 });
+    expect(preview?.description).toContain("₹15,000 on 1 Jan and ₹15,000 on 30 Jan");
+    expect(applied.lowestPoint).toMatchObject({ balance: 4400, date: "2027-02-26" });
+    expect(applied.bufferNeeded).toBe(baseline.bufferNeeded - (preview?.bufferSaved ?? 0));
+  });
+
   it("leaves the setup and deposit dates intact when payday is outside the plan", () => {
     const plan = resolvePlan({ ...STARTER_INPUT, firstSalaryWeek: 13 });
 

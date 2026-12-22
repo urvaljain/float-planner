@@ -2,31 +2,19 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { calculatePlan, compareCities, resolvePlan, suggestLevers } from "./engine";
 import { formatINR } from "./format";
+import { citySchema, costSchema, rupeesSchema } from "./plan-schema";
 import { CITY_PRESETS } from "./presets";
-import { CITY_IDS } from "./types";
 import type { Plan, PlanResult } from "./types";
 
-const city = z.enum(CITY_IDS).describe("City slug: bengaluru, hyderabad, or pune.");
-const rupees = z.number().int().nonnegative().max(100000000);
+const city = citySchema.describe("City slug: bengaluru, hyderabad, or pune.");
 const date = z.iso.date().refine((value) => value >= "1900-01-01" && value <= "2199-12-31", "Date must be in 1900–2199.");
-const cost = z.object({
-  id: z.string().trim().min(1).max(100),
-  label: z.string().trim().min(1).max(100),
-  kind: z.enum(["rent", "deposit", "brokerage", "travel", "setup", "living", "custom"]),
-  amount: rupees,
-  schedule: z.union([
-    z.object({ cadence: z.literal("rent") }),
-    z.object({ cadence: z.enum(["once", "weekly"]), offsetDays: z.number().int().min(0).max(83) }),
-  ]),
-});
-
 const scenario = {
-  savings: rupees.describe("Cash available on move day, in whole INR."),
-  salary: rupees.describe("Monthly take-home salary, in whole INR."),
+  savings: rupeesSchema.describe("Cash available on move day, in whole INR."),
+  salary: rupeesSchema.describe("Monthly take-home salary, in whole INR."),
   moveDate: date.optional().describe("Move date, YYYY-MM-DD. Defaults to the site's fixed demo date, 2027-01-01."),
   firstSalaryDate: date.optional().describe("Scheduled first salary date, YYYY-MM-DD. Use this or firstSalaryWeek."),
   firstSalaryWeek: z.number().int().min(1).max(52).optional().describe("Week from move day. Salary starts on its first day. Defaults to week 5 when no date is set."),
-  floor: rupees.optional().describe("Safety floor in whole INR. Defaults to 10000."),
+  floor: rupeesSchema.optional().describe("Safety floor in whole INR. Defaults to 10000."),
   rentDueDay: z.number().int().min(1).max(31).optional().describe("Day of month for rent after the move-in month. Defaults to day 1."),
   salarySlip: z.boolean().optional().describe("Move only the first salary seven days later."),
 };
@@ -34,7 +22,7 @@ const scenario = {
 const commonSchema = z.object(scenario);
 const planSchema = commonSchema.extend({
   city,
-  costs: z.array(cost).max(100).optional().describe("Supply cost lines to replace the illustrative city estimates."),
+  costs: z.array(costSchema).max(100).optional().describe("Supply cost lines to replace the illustrative city estimates."),
 });
 const compareSchema = commonSchema.extend({ cityA: city, cityB: city });
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };

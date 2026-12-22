@@ -1,7 +1,7 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { formatINR } from "../../lib/float/format";
 
@@ -9,11 +9,18 @@ export function InlineEdit({ label, value, children }: {
   label: string; value: string; children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const content = useRef<HTMLDivElement>(null);
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger className="inline-edit" aria-label={`${label}, ${value}`}>{value}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className="edit-popover" aria-label={label} sideOffset={8} collisionPadding={12}>
+        <Popover.Content ref={content} className="edit-popover" aria-label={label} sideOffset={8} collisionPadding={12}
+          onOpenAutoFocus={(event) => {
+            if (window.matchMedia("(pointer: coarse)").matches) {
+              event.preventDefault();
+              content.current?.focus({ preventScroll: true });
+            }
+          }}>
           {children(() => setOpen(false))}
         </Popover.Content>
       </Popover.Portal>
@@ -55,7 +62,7 @@ function EditorField({ label, initial, type, min, max, note, onSave }: {
   }
 
   return (
-    <form className="editor-form" onSubmit={save}>
+    <form className="editor-form" onSubmit={save} autoComplete="off">
       <label htmlFor={id}>{label}</label>
       <input id={id} name="value" type={type} min={min} max={max} step={type === "number" ? 1 : undefined} required
         value={value} onChange={(event) => setValue(event.target.value)}

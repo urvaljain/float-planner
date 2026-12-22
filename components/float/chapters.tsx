@@ -80,8 +80,8 @@ function AddCost({ moveDate, onAdd, onCancel }: { moveDate: string; onAdd: (cost
   );
 }
 
-export function LeverChapter({ suggestions, applied, apply, undo }: {
-  suggestions: readonly LeverSuggestion[]; applied: LeverId | null; apply: (id: LeverId) => void; undo: () => void;
+export function LeverChapter({ suggestions, bufferNeeded, applied, apply, undo }: {
+  suggestions: readonly LeverSuggestion[]; bufferNeeded: number; applied: LeverId | null; apply: (id: LeverId) => void; undo: () => void;
 }) {
   return (
     <section className="chapter" aria-labelledby="levers-title">
@@ -92,8 +92,11 @@ export function LeverChapter({ suggestions, applied, apply, undo }: {
         {suggestions.map((lever) => <li className="lever-row" key={lever.id}>
           <div><h3>{lever.label}</h3><p>{lever.description}</p></div>
           <div className="lever-actions">
-            <p>{lever.bufferSaved > 0 ? `${formatINR(lever.bufferSaved)} less buffer`
-              : lever.lowestBalanceGain > 0 ? `${formatINR(lever.lowestBalanceGain)} higher low` : "No change at the low point"}</p>
+            <div className="lever-preview">
+              <p>{formatINR(bufferNeeded - lever.bufferSaved)} buffer after change</p>
+              {lever.bufferSaved > 0 && <p className="small-note">{formatINR(lever.bufferSaved)} less buffer</p>}
+              {lever.bufferSaved === 0 && lever.lowestBalanceGain > 0 && <p className="small-note">{formatINR(lever.lowestBalanceGain)} higher low</p>}
+            </div>
             <button className="button button-outline" type="button" onClick={() => apply(lever.id)} aria-label={`Apply ${lever.label.toLowerCase()}`}>Apply</button>
           </div>
         </li>)}

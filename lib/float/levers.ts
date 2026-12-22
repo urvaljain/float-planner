@@ -1,4 +1,4 @@
-import { addCalendarDays, calendarDaysBetween, firstPayday } from "./dates";
+import { addCalendarDays, calendarDaysBetween, firstPayday, formatCalendarDate } from "./dates";
 import { formatINR } from "./format";
 import { CITY_PRESETS } from "./presets";
 import { PLAN_WEEKS } from "./types";
@@ -33,7 +33,9 @@ export function leverChange(plan: Plan, id: LeverId) {
     if (plan.costs.some((cost) => cost.id === remainderId)) return null;
 
     const remainder = Math.floor(deposit.amount / 2);
-    const firstPayment = replaceCost(plan, deposit.id, { ...deposit, amount: deposit.amount - remainder });
+    const firstAmount = deposit.amount - remainder;
+    const firstDate = addCalendarDays(plan.moveDate, deposit.schedule.offsetDays);
+    const firstPayment = replaceCost(plan, deposit.id, { ...deposit, amount: firstAmount });
     const balance: CostLine = {
       ...deposit,
       id: remainderId,
@@ -44,7 +46,7 @@ export function leverChange(plan: Plan, id: LeverId) {
     return {
       plan: { ...firstPayment, costs: [...firstPayment.costs, balance] },
       label: "Split the deposit",
-      description: "If your landlord agrees, pay the second half the day after your first salary.",
+      description: `If your landlord agrees, pay ${formatINR(firstAmount)} on ${formatCalendarDate(firstDate, "d MMM")} and ${formatINR(remainder)} on ${formatCalendarDate(nextDay, "d MMM")}, the day after the first salary in this scenario. Changing payday leaves those payments scheduled on the same dates.`,
     };
   }
 

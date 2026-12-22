@@ -3,6 +3,7 @@ import { addCalendarDays, calendarDaysBetween } from "../lib/float/dates";
 import { applyLever, calculatePlan, resolvePlan, suggestLevers } from "../lib/float/engine";
 import { presetCosts, STARTER_INPUT } from "../lib/float/presets";
 import type { CityId, CostLine, LeverId, Plan } from "../lib/float/types";
+import { usePersistPlan, useRestoredPlan } from "./use-plan-storage";
 
 const starter = resolvePlan(STARTER_INPUT);
 
@@ -12,8 +13,15 @@ interface PlannerState {
 }
 
 export function useFloatPlan() {
-  const [state, setState] = useState<PlannerState>({ plan: starter, undo: null });
+  const restored = useRestoredPlan(starter);
+  const [draft, setDraft] = useState<PlannerState | null>(null);
+  const state = draft ?? { plan: restored.plan, undo: null };
   const { plan, undo } = state;
+  usePersistPlan(plan, restored.browser);
+
+  function setState(update: (current: PlannerState) => PlannerState) {
+    setDraft((current) => update(current ?? state));
+  }
 
   function updateSchedule(fields: Partial<Pick<Plan, "salary" | "savings" | "floor" | "rentDueDay" | "firstSalaryDate" | "salarySlip">>) {
     setState((current) => ({ ...current, plan: { ...current.plan, ...fields } }));
@@ -54,7 +62,7 @@ export function useFloatPlan() {
   }
 
   return {
-    plan, undo, result: calculatePlan(plan), levers: suggestLevers(plan),
+    plan, undo, result: calculatePlan(plan), levers: suggestLevers(plan), invalidShare: restored.invalidShare,
     updateSchedule, setMoveDate, setCity, editCosts, useLever, undoLever,
   };
 }
