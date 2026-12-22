@@ -2,6 +2,8 @@
 
 **Know your lowest point before you move.** Float helps first-job and new-job movers see how long their savings will last through the first 12 weeks in a new city. Edit one sentence to get a dated cash timeline, the lowest balance, and the extra buffer needed to stay above a safety floor.
 
+Float was built with AI assistance under Urval Jain’s direction.
+
 [Open Float](https://float-planner-blue.vercel.app) · [Remote MCP endpoint](https://float-planner-blue.vercel.app/api/mcp)
 
 The starter Bengaluru plan moves on 1 January 2027 and receives its first salary on 29 January. Its lowest balance is −₹6,000 before salary arrives that day, so it needs ₹16,000 to keep a ₹10,000 floor. Replace the labelled city estimates with your own quotes. The planner saves edits in your browser. A copied plan link contains a snapshot of those inputs, including money amounts.
